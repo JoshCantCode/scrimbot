@@ -1,0 +1,41 @@
+{
+  "name": "scrimbot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node --env-file=.env dist/index.js",
+    "dev": "tsc && node --env-file=.env dist/index.js",
+    "db:push": "drizzle-kit push",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.24.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@11.24.0",
+  "type": "module",
+  "dependencies": {
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "seyfert": "^6.0.0"
+  },
+  "devDependencies": {
+    "@slipher/eslint-plugin": "^1.1.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "typescript": "^7.0.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}
