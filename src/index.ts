@@ -1,12 +1,17 @@
 import { Client, definePlugins, type ParseClient } from 'seyfert';
 import { context } from './lib/context';
 import { databasePlugin } from './db';
+import { UserAuthResource } from './lib/resource';
 
 
 const client = new Client({ context });
+client.cache.user_tokens = new UserAuthResource(client.cache, client);
 const plugins = definePlugins(databasePlugin);
 
 declare module 'seyfert' {
+  interface Cache {
+    user_tokens: UserAuthResource;
+  }
   interface SeyfertRegistry {
     plugins: typeof plugins;
     client: ParseClient<Client<true>>;
@@ -14,5 +19,14 @@ declare module 'seyfert' {
   interface ExtendContext extends ReturnType<typeof context> {}
 }
 
-await client.start();
-await client.uploadCommands();
+async function main() {
+  await client.start({
+    token: process.env.BOT_TOKEN
+  });
+  await client.uploadCommands();
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
