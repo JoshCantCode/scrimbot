@@ -8,16 +8,11 @@ import { createVerifier, url } from '../oauth';
 export default class LinkCommand extends Command {
   async run(context: CommandContext) {
     const verifier = createVerifier();
-
-    await context.client.cache.user_tokens.set(
-					CacheFrom.Gateway,
-					context.author.id,
-					{
-						verifier,
-						token: "null",
-						createdAt: Date.now(),
-					},
-				);
+    await context.client.cache.user_tokens.set(CacheFrom.Gateway, context.author.id, {
+      verifier,
+      token: 'null',
+      createdAt: Date.now()
+    });
 
     const embed = new Embed()
       .setTitle('Linking your Challengermode account')
