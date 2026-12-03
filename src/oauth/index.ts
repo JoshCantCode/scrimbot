@@ -20,18 +20,24 @@ export function url(verifier: string) {
 }
 
 export async function fetchAuthToken(verifier: string, authCode: string) {
+  const redirectUri = process.env.APP_REDIRECT_URI!;
   const res = await fetch(TOKEN_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
     body: new URLSearchParams({
       grant_type: 'authorization_code',
       code_verifier: verifier,
       code: authCode,
+      client_secret: process.env.APP_SECRET!,
       client_id: process.env.APP_ID!,
-      redirect_uri: process.env.APP_REDIRECT_URI!
+      redirect_uri: redirectUri
     })
   });
-  if (!res.ok) throw new Error(`Token exchange failed: ${res.status}`);
-  console.log(await res.json())
-  return await res.json();
+
+  const text = await res.text();
+  console.log('token endpoint:', res.status, text, { redirectUri });
+  if (!res.ok) throw new Error(`Token exchange failed: ${res.status} ${text}`);
+  return JSON.parse(text);
 }
