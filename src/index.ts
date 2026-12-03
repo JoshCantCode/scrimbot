@@ -2,6 +2,7 @@ import { Client, definePlugins, type ParseClient } from 'seyfert';
 import { context } from './lib/context';
 import { databasePlugin } from './db';
 import { UserAuthResource } from './lib/resource';
+import { startServer } from './server';
 
 
 const client = new Client({ context });
@@ -23,6 +24,7 @@ async function main() {
   await client.start({
     token: process.env.BOT_TOKEN
   });
+  startServer();
   await client.uploadCommands();
 }
 
