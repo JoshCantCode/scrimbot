@@ -1,8 +1,8 @@
 {
     "compilerOptions": {
-        "module": "es2022",
-        "moduleResolution": "bundler",
-        "target": "ESNext",
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "target": "es2022",
         "types": ["node"],
         "experimentalDecorators": true,
         "emitDecoratorMetadata": true,

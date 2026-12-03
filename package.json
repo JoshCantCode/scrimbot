@@ -22,7 +22,6 @@
     }
   },
   "packageManager": "pnpm@11.24.0",
-  "type": "module",
   "dependencies": {
     "@types/pg": "^8.23.1",
     "dotenv": "^18.0.10",
