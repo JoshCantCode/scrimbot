@@ -5,7 +5,7 @@ import { createPlugin } from 'seyfert';
 import { eq } from 'drizzle-orm';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const db = drizzle(pool, { schema });
+export const db = drizzle(pool, { schema });
 export { schema };
 
 
