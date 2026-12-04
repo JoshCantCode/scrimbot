@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { db, schema } from '../db';
 import { eq } from 'drizzle-orm';
 import { CMUser } from '../types/user';
+import { getAccessToken } from '../lib/accounts';
 
 const AUTHORIZE_URL = 'https://www.challengermode.com/oauth/authorize';
 const TOKEN_URL = 'https://www.challengermode.com/oauth/token';
@@ -53,21 +54,31 @@ export async function fetchAuthToken(verifier: string, authCode: string) {
       redirect_uri: redirectUri
     })
   });
-  console.log(await res.json())
   const text = await res.text();
-  console.log('token endpoint:', res.status, text, { redirectUri });
   if (!res.ok) throw new Error(`Token exchange failed: ${res.status} ${text}`);
   return JSON.parse(text);
 }
 
-export async function getUserInfo(discordId: string): Promise<CMUser> {
-  const [user] = await db.select().from(schema.cmAccounts).where(eq(schema.cmAccounts.discordId, discordId));
-  const res = await fetch(process.env.API_URL! + "/v1/me/", {
-    headers: {
-      "Authorization": `Bearer ${user.accessToken}`
+export async function getUserInfo(discordId: string) {
+  let token: string;
+  try {
+    token = await getAccessToken(discordId);
+  } catch (e) {
+    if (e instanceof Error && (e.message === 'NOT_LINKED' || e.message === 'RELINK')) {
+      return null;
     }
-  })
+    throw e;
+  }
 
-  return await res.json() as CMUser;
+  const res = await fetch(process.env.API_URL! + '/v1/me/', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
 
+  const cmData = await res.json();
+
+  const [user] = await db.select().from(schema.users).where(eq(schema.users.discordId, discordId));
+  if (!user) return null;
+
+  return { user, cm: cmData as CMUser };
 }
