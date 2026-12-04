@@ -4,6 +4,7 @@ import {
 } from 'seyfert';
 import { fetchAuthToken } from '../oauth';
 import { saveToken } from '../lib/accounts';
+import { db, schema } from '../db';
 
 const options = {
   code: createStringOption({
@@ -44,6 +45,7 @@ export default class LinkFinishCommand extends Command {
       const token = await fetchAuthToken(pending.verifier, extractCode(ctx.options.code));
 
       await saveToken(ctx.author.id, token);
+      await this.createUser(ctx.author.id);
 
       await ctx.client.cache.user_tokens.remove(ctx.author.id);
       return ctx.editOrReply({ content: 'Linked!' });
@@ -52,5 +54,11 @@ export default class LinkFinishCommand extends Command {
         content: 'That code did not work. It may have expired or already been used. Run `/link` again.'
       });
     }
+  }
+
+  async createUser(id: string) {
+    await db.insert(schema.users).values({
+      discordId: id
+    })
   }
 }
