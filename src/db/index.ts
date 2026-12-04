@@ -3,8 +3,10 @@ import { Pool } from 'pg';
 import * as schema from './schema';
 import { createPlugin } from 'seyfert';
 import { eq } from 'drizzle-orm';
+import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export type Database = NodePgDatabase<typeof schema>;
 export const db = drizzle(pool, { schema });
 export { schema };
 
