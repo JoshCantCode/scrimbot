@@ -48,7 +48,8 @@ async function load(discordId: string) {
     const token = await refreshAuthToken(acc.refreshToken);
     await saveToken(discordId, token);
     return String(token.access_token);
-  } catch {
+  } catch (e) {
+    console.error('refresh failed:', e);
     throw new Error('RELINK'); // refresh token expired or revoked
   }
 }
