@@ -15,3 +15,20 @@ export class UserAuthResource extends BaseResource<UserAuthData, UserAuthData> {
 										});
       }
 }
+
+interface TeamInviteData {
+  discordId: string;
+  teamId: string
+  sentAt: Date
+  expiresAt: Date
+}
+
+export class TeamInviteResource extends BaseResource<TeamInviteData, TeamInviteData> {
+  namespace = "team_invites"
+
+  override set(from: CacheFrom, id: string, data: TeamInviteData) {
+    return super.set(from, id, {
+      ...data
+    });
+  }
+}
