@@ -1,6 +1,7 @@
 import { CommandContext, createStringOption, Declare, Options, SubCommand } from "seyfert";
 import { getUserInfo } from "../../oauth";
 import { db, schema } from "../../db";
+import { createNewTeam } from "../../lib/team";
 
 const options = {
   name: createStringOption({
@@ -25,7 +26,7 @@ export default class CreateTeamCommand extends SubCommand {
 			});
     }
 
-    const team = (await this.createNewTeam(info!.user.id, context.options.name)).at(0);
+    const team = (await createNewTeam(info!.user.id, context.options.name)).at(0);
 
     if (!team) {
       return await context.followup({
@@ -39,10 +40,5 @@ export default class CreateTeamCommand extends SubCommand {
 
   }
 
-  async createNewTeam(id: string, name: string) {
-    return await db.insert(schema.teams).values({
-      ownerId: id,
-      name,
-    }).returning();
-  }
+
 }
