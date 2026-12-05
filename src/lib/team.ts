@@ -6,16 +6,30 @@ export async function getTeam(id: string) {
   return team
 }
 
-export async function createNewTeam(id: string, name: string) {
-  return await db.insert(schema.teams).values({
-    ownerId: id,
-    name,
-  }).returning();
+export async function createNewTeam(discordId: string, name: string) {
+  return db.transaction(async (tx) => {
+    const [user] = await tx
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.discordId, discordId));
+    if (!user) throw new Error("USER_NOT_FOUND");
+    if (user.teamId || user.ownedTeamId) throw new Error("ALREADY_ON_A_TEAM");
+
+    const [team] = await tx
+      .insert(schema.teams)
+      .values({ name, ownerId: user.id })
+      .returning();
+
+    await tx
+      .update(schema.users)
+      .set({ teamId: team.id, ownedTeamId: team.id })
+      .where(eq(schema.users.id, user.id));
+
+    return team;
+  });
 }
 
 export async function joinTeam(teamId: string, userId: string) {
-  const team = await getTeam(teamId);
-
   return await db.update(schema.users).set({teamId}).where(eq(schema.users.discordId, userId))
 
 }
