@@ -1,0 +1,8 @@
+# ScrimBot - Community Discord Bot for Scrims
+
+Heyo! If you're coming from the IECS server, welcome! This is a little bot I've been tinkering on for the past few days because I wanted my own scrim bot that i can update and work on as i please, adding features immediately rather than having to go through the hassle of messaging the owners of some other bot on discord and waiting months for the feature to be added.
+
+This bot is mainly for us Marvel Rivals players who want an easy way to scrim each other between seasons or even during the season for fun! Communicating through Discord is difficult sometimes, and plans can change at a moments notice.
+If you think you have enough knowledge with discord and TypeScript and wanna contribute, feel free to! I know I make mistakes so any help is greatly appreciated! Shoot me a DM @joshgetsonewoman on Discord!
+
+Oh, and if it isn't obvious, dont fucking use AI. I will know.
