@@ -25,7 +25,7 @@ export default class CreateTeamCommand extends SubCommand {
 			});
     }
 
-    const team = (await createNewTeam(info!.user.id, context.options.name)).at(0);
+    const team = (await createNewTeam(info!.user.id, context.options.name));
 
     if (!team) {
       return await context.followup({
