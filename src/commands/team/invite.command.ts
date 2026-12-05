@@ -41,11 +41,25 @@ export default class TeamInviteCommand extends SubCommand {
 
     const info = await getUserInfo(invited.id)
 
+
     if (!info) {
       return await context.followup({
         content: "The user you're trying to invite isn't linked. Have them link using `/link` first!"
       })
     }
+
+    if (info.user.teamId === inviteeInfo.user.teamId) {
+      return await context.followup({
+        content: "The user is already in this team!"
+      })
+    }
+
+    if (info.user.ownedTeamId === inviteeInfo.user.teamId) {
+      return await context.followup(({
+        content: "The user owns this team!"
+      }))
+    }
+
     const sentAt = new Date()
     const expiresAt = new Date().setDate(sentAt.getDate() + 7)
     await context.client.cache.team_invites.set(

@@ -16,8 +16,17 @@ const options = {
 })
 @Options(options)
 export default class CreateTeamCommand extends SubCommand {
-	async run(context: CommandContext<typeof options>) {
-		const info = await getUserInfo(context.author.id);
+  async run(context: CommandContext<typeof options>) {
+    await context.deferReply();
+    const info = await getUserInfo(context.author.id);
+    if (!info) {
+      return await context.followup({
+        content: "You are not linked! Link using `/link` first!"
+      })
+    }
+
+    console.log(info)
+
 		// if the user already has a team
 		if (info?.user.teamId) {
 			return await context.followup({
@@ -25,7 +34,7 @@ export default class CreateTeamCommand extends SubCommand {
 			});
     }
 
-    const team = (await createNewTeam(info!.user.id, context.options.name));
+    const team = (await createNewTeam(info!.user.discordId, context.options.name));
 
     if (!team) {
       return await context.followup({
