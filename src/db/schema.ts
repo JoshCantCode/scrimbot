@@ -13,7 +13,7 @@ export const users = pgTable("users", {
 
 export const teams = pgTable("teams", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-  name: text("name"),
+  name: text("name").notNull(),
   ownerId: text("owner_id")
     .notNull()
     .unique()
