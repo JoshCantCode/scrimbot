@@ -77,6 +77,8 @@ export async function getUserInfo(discordId: string) {
 
   const cmData = await res.json();
 
+  if (!cmData) return null;
+
   const [user] = await db.select().from(schema.users).where(eq(schema.users.discordId, discordId));
   if (!user) return null;
 
