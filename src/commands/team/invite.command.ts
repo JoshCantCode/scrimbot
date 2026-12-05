@@ -1,4 +1,4 @@
-import { CacheFrom, Command, CommandContext, createUserOption, Options, SubCommand } from "seyfert";
+import { CacheFrom, CommandContext, createUserOption, Options, SubCommand } from "seyfert";
 import { Declare } from "seyfert";
 import { getUserInfo } from "../../oauth";
 import { randomUUID } from "crypto";

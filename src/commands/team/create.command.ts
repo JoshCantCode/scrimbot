@@ -1,6 +1,5 @@
 import { CommandContext, createStringOption, Declare, Options, SubCommand } from "seyfert";
 import { getUserInfo } from "../../oauth";
-import { db, schema } from "../../db";
 import { createNewTeam } from "../../lib/team";
 
 const options = {

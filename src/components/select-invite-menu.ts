@@ -1,4 +1,4 @@
-import { ComponentCommand, ComponentContext, ContextComponentCommandInteractionMap } from "seyfert";
+import { ComponentCommand, ComponentContext } from "seyfert";
 import { getTeam, joinTeam } from "../lib/team";
 
 
