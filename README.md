@@ -6,3 +6,13 @@ This bot is mainly for us Marvel Rivals players who want an easy way to scrim ea
 If you think you have enough knowledge with discord and TypeScript and wanna contribute, feel free to! I know I make mistakes so any help is greatly appreciated! Shoot me a DM @joshgetsonewoman on Discord!
 
 Oh, and if it isn't obvious, dont fucking use AI. I will know.
+
+
+# Stack
+
+Framework: [seyfert](https://seyfert.dev)
+Language: TypeScript
+ORM: Drizzle
+DB: Postgres
+
+If you want some help setting up lmk. I work on a Mac so my knowledge might be limited when it comes to Windows, especially setting up Docker and a Postgres instance on windows
