@@ -3,7 +3,22 @@ import { context } from './lib/context';
 import { databasePlugin } from './db';
 import { TeamInviteResource, UserAuthResource } from './lib/resource';
 import { startServer } from './server';
+import { GraphQLClient } from 'graphql-request';
+import { getBotToken } from './oauth';
 
+export const graphQLClient = new GraphQLClient(
+	process.env.GRAPHQL_URL as string,
+	{
+		headers: {
+			Authorization: `Bearer ${process.env.APP_SECRET}`,
+		},
+		requestMiddleware: async (request) => {
+			const headers = new Headers(request.headers);
+			headers.set("Authorization", `Bearer ${await getBotToken()}`);
+			return { ...request, headers };
+		},
+	},
+);
 
 const client = new Client({ context });
 client.cache.user_tokens = new UserAuthResource(client.cache, client);

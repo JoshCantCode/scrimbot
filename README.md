@@ -16,3 +16,8 @@ ORM: Drizzle
 DB: Postgres
 
 If you want some help setting up lmk. I work on a Mac so my knowledge might be limited when it comes to Windows, especially setting up Docker and a Postgres instance on windows
+
+
+# Ideas
+
+- Have different settings of teams where it can be team v team, or players can accept to join a team
