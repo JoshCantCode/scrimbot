@@ -32,3 +32,19 @@ export class TeamInviteResource extends BaseResource<TeamInviteData, TeamInviteD
     });
   }
 }
+
+interface ScrimInviteData {
+  teamOneId: string
+  teamTwoId: string
+  expiresAt: Date
+}
+
+export class ScrimInviteResource extends BaseResource<ScrimInviteData, ScrimInviteData> {
+  namespace = "scrim_invites"
+
+  override set(from: CacheFrom, id: string, data: ScrimInviteData) {
+    return super.set(from, id, {
+      ...data
+    });
+  }
+}
