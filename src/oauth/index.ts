@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { db, schema } from '../db';
 import { eq } from 'drizzle-orm';
-import { CMUser } from '../types/user';
 import { getAccessToken } from '../lib/accounts';
+import { CMUser } from '../types/user';
 
 const AUTHORIZE_URL = 'https://www.challengermode.com/oauth/authorize';
 const TOKEN_URL = 'https://www.challengermode.com/oauth/token';
@@ -51,6 +51,7 @@ export async function refreshAuthToken(refreshToken: string) {
     body: new URLSearchParams({
       grant_type: 'refresh_token',
       client_id: process.env.APP_ID!,
+      client_secret: process.env.APP_SECRET!,
       refresh_token: refreshToken
     })
   });
