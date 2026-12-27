@@ -2,7 +2,7 @@ import { ActionRow, Button, ButtonStyle, CacheFrom, CommandContext, createString
 import { oneDayFromNow } from "../../utils/date";
 import { getAllTeams, getTeam } from "../../lib/team";
 import { randomUUID } from "crypto";
-import { getUser } from "../../lib/user";
+import { getUser, getUserViaDiscord } from "../../lib/user";
 
 const options = {
 	opponent: createStringOption({
@@ -30,10 +30,10 @@ export default class CreateScrimCommand extends SubCommand {
 	async run(context: CommandContext<typeof options>) {
 		await context.deferReply();
 
-		const user = await context.user();
+    const user = await getUserViaDiscord(context.author.id)
 
 		if (!user.teamId) {
-			return await context.write({
+			return await context.editOrReply({
 				content: "You are not part of a team!",
 			});
 		}
@@ -43,7 +43,7 @@ export default class CreateScrimCommand extends SubCommand {
     const id = randomUUID().slice(0, 8)
     const row = new ActionRow();
     const acceptButton = new Button().setCustomId(`accept-scrim:${id}`).setLabel("Accept").setStyle(ButtonStyle.Success).setEmoji("🏆")
-    const declineButton = new Button().setCustomId(`decline-scrim:${id}`).setLabel("Decline").setStyle(ButtonStyle.Secondary).setEmoji("✗")
+    const declineButton = new Button().setCustomId(`decline-scrim:${id}`).setLabel("Decline").setStyle(ButtonStyle.Secondary).setEmoji("✖️")
     const cancelButton = new Button().setCustomId(`cancel-scrim:${id}`).setLabel("Cancel").setStyle(ButtonStyle.Danger).setEmoji("🗑️")
 
     row.addComponents(acceptButton, declineButton, cancelButton);
@@ -58,8 +58,8 @@ export default class CreateScrimCommand extends SubCommand {
       .setDescription(`The owner of ${opponent.name} has one day to accept this invite`)
       .setColor("Blue")
       .addFields([
-        { name: "Cancelling", value: `Only ${Formatter.userMention(user.id)} can cancel this invite` },
-        { name: "Accepting/Declining", value: `Only ${Formatter.userMention(opponent.ownerId)} can accept/decline this invite`}
+        { name: "Cancelling", value: `Only ${Formatter.userMention(context.author.id)} can cancel this invite` },
+        { name: "Accepting/Declining", value: `Only ${Formatter.userMention(opponentOwner.discordId)} can accept/decline this invite` }
       ])
 
     return await context.followup({
