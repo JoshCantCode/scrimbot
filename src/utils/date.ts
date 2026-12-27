@@ -5,7 +5,7 @@ export function formatDate(date: Date) {
   const day = String(date.getDate()).padStart(2, "0");
   const hour = date.getHours();
 
-  return `${day}/${month}/${day} @ ${hour}:00 `
+  return `${day}/${month}/${year} @ ${hour}:00 `
 }
 
 export function oneDayFromNow() {
