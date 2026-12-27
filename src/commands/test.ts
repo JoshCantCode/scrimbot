@@ -1,5 +1,5 @@
 import { Command, CommandContext, Declare } from "seyfert";
-import { testQuery } from "../lib/cup";
+import { getUserInfo } from "../oauth";
 
 
 @Declare({
@@ -9,11 +9,9 @@ import { testQuery } from "../lib/cup";
 export default class TestCommand extends Command {
 
   async run(context: CommandContext) {
-    const result = await testQuery();
+    const result = await getUserInfo(context.author.id);
     console.log(result)
 
-    console.log(result.createCup.errors);
-    console.log(result.createCup.cup);
     return await context.write({
 					content: "console"
 				});

@@ -2,7 +2,6 @@ import { ActionRow, Button, ButtonStyle, CacheFrom, CommandContext, createString
 import { oneDayFromNow } from "../../utils/date";
 import { getAllTeams, getTeam } from "../../lib/team";
 import { randomUUID } from "crypto";
-import { getUserInfo } from "../../oauth";
 import { getUser } from "../../lib/user";
 
 const options = {
