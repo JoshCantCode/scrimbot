@@ -1,9 +1,14 @@
 import { eq } from "drizzle-orm"
 import { db, schema } from "../db"
+import { Team } from "../types";
 
-export async function getTeam(id: string) {
+export async function getTeam(id: string): Promise<Team> {
   const [team] = await db.select().from(schema.teams).where(eq(schema.teams.id, id))
   return team
+}
+
+export async function getAllTeams() {
+  return await db.select().from(schema.teams);
 }
 
 export async function createNewTeam(discordId: string, name: string) {

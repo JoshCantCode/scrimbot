@@ -1,28 +1,24 @@
 import { graphQLClient } from "..";
 import { graphql } from "../gql";
 import { CreateCupInput } from "../gql/schema";
+import { Team } from "../types";
+import {formatDate} from "../utils/date";
 
 
 type CreateScrimData = {
-  teamOneName: string;
-  teamTwoName: string;
+  teamOne: Team;
+  teamTwo: Team;
   date: Date;
   interactionId: string
 }
 
-//const GAME_TEMPLATE_ID = process.env.CM_TEMPLATE_ID
+const GAME_TEMPLATE_ID = process.env.CM_TEMPLATE_ID
 const MARVEL_RIVALS = process.env.CM_GAME_ID
 const SPACE_ID = process.env.CM_SPACE_ID
-// 878625ea-1bb0-46e5-cc22-08df5ae1def3
 
 
 export async function testQuery() {
-  return await createScrim({
-		teamOneName: "Josh",
-		teamTwoName: "testing",
-    date: new Date(),
-    interactionId: "bleh"
-  });
+  console.log("hio")
 }
 
 /**
@@ -52,7 +48,7 @@ export async function createScrim(data: CreateScrimData) {
 `);
 
   const input: CreateCupInput = {
-    name: `${data.teamOneName} vs ${data.teamTwoName} | ${data.date.toLocaleDateString()}`,
+    name: `${data.teamOne.name} vs ${data.teamTwo.name} | ${formatDate(data.date)}`,
     description: 'An (unofficial) IECS Marvel Rivals Scrim between two teams. Run by ScrimBot',
     externalId: `scrim-${data.interactionId}`,
     scheduledStartTimeAt: new Date(data.date.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
@@ -65,13 +61,15 @@ export async function createScrim(data: CreateScrimData) {
     },
     competitionParameters: {
       tournamentParameters: {
-        templateId: "c998b828-3164-48be-d9dc-08df5c771b89",
+        templateId: GAME_TEMPLATE_ID,
         teamSize: 6,
       },
     },
   };
-  return await graphQLClient.request(createCup, {
-    input
-  });
+  return (
+			await graphQLClient.request(createCup, {
+				input,
+			})
+		).createCup;
 
 }
