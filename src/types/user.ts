@@ -1,5 +1,5 @@
 export interface CMUser {
-  sub: string
+  id: string // also sub
   urn: string
   username: string
   biography: string
