@@ -4,6 +4,11 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type CancelCupInput = {
+  /** The ID of the cup to cancel. */
+  cupId: unknown;
+};
+
 export type CreateCupInput = {
   /** Teams will automatically be set to ready and checked-in after joining the cup lobby. Caution: this will bypass restriction settings. Defaults to true. */
   autoForceReady?: boolean | null | undefined;
@@ -79,6 +84,23 @@ export type GameIdentifierInput =
    */
   slug: string; };
 
+export type JoinCupInput = {
+  /** The ID of the cup to join. */
+  cupId: unknown;
+  /**
+   * The game account IDs of the players to join the cup with.
+   * If provided, the authenticated user's own game account must be included.
+   *  If not provided, the user will join solo with their primary game account.
+   */
+  gameAccountIds?: Array<string> | null | undefined;
+  /** Optional. Place the team in a bucket where it is only matched with teams in the same bucket. */
+  teamBucket?: unknown;
+  /** Optional. Team name that the lineup will use throughout the cup. */
+  teamName?: string | null | undefined;
+  /** Optional. External numerical rating of the team. */
+  teamRating?: number | null | undefined;
+};
+
 /** Available methods when applying JSON overrides to an existing json value. */
 export type JsonUpdateMethod =
   /** Overrides will be applied as a merge patch, for details of merge behaviour refer to RFC 7386. */
@@ -120,7 +142,23 @@ export type CreateCupMutationVariables = Exact<{
 }>;
 
 
-export type CreateCupMutation = { createCup: { __typename: 'CreateCupResponse', cup: { id: unknown, name: string, tournamentIds: Array<unknown>, state: CupState } | null, errors: Array<{ __typename: 'ErrorDetails', message: string, errorCodeDescription: string }> | null } };
+export type CreateCupMutation = { createCup: { __typename: 'CreateCupResponse', cup: { id: unknown, name: string, tournamentIds: Array<unknown>, state: CupState, schedule: { automaticReady: boolean }, links: { overviewUrl: string } } | null, errors: Array<{ __typename: 'ErrorDetails', message: string, errorCodeDescription: string }> | null } };
+
+export type CancelCupMutationVariables = Exact<{
+  input: CancelCupInput;
+}>;
 
 
-export const CreateCupDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateCup"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateCupInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createCup"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"Field","name":{"kind":"Name","value":"cup"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"tournamentIds"}},{"kind":"Field","name":{"kind":"Name","value":"state"}}]}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"IErrorDetails"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}},{"kind":"Field","name":{"kind":"Name","value":"errorCodeDescription"}}]}}]}}]}}]}}]} as unknown as DocumentNode<CreateCupMutation, CreateCupMutationVariables>;
+export type CancelCupMutation = { cancelCup: { __typename: 'CancelCupResponse' } };
+
+export type JoinCupMutationVariables = Exact<{
+  input: JoinCupInput;
+}>;
+
+
+export type JoinCupMutation = { joinCup: { participation: { __typename: 'OwnCupParticipation' } | null, errors: Array<{ message: string, errorCodeDescription: string }> | null } };
+
+
+export const CreateCupDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateCup"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateCupInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createCup"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"Field","name":{"kind":"Name","value":"cup"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"tournamentIds"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"schedule"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"automaticReady"}}]}},{"kind":"Field","name":{"kind":"Name","value":"links"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"overviewUrl"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"IErrorDetails"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}},{"kind":"Field","name":{"kind":"Name","value":"errorCodeDescription"}}]}}]}}]}}]}}]} as unknown as DocumentNode<CreateCupMutation, CreateCupMutationVariables>;
+export const CancelCupDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CancelCup"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CancelCupInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"cancelCup"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}}]}}]}}]} as unknown as DocumentNode<CancelCupMutation, CancelCupMutationVariables>;
+export const JoinCupDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"JoinCup"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"JoinCupInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"joinCup"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"participation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}}]}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"IErrorDetails"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}},{"kind":"Field","name":{"kind":"Name","value":"errorCodeDescription"}}]}}]}}]}}]}}]} as unknown as DocumentNode<JoinCupMutation, JoinCupMutationVariables>;
