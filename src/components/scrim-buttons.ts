@@ -8,23 +8,29 @@ import { getUserInfo } from "../oauth";
 
 export default class ScrimButtons extends ComponentCommand {
 	componentType: keyof ContextComponentCommandInteractionMap<string[]> =
-		"Button" as const;
+    "Button" as const;
+
+  filter(context: ComponentContext<typeof this.componentType>) {
+    return /^(accept|decline|cancel)-scrim:/.test(context.customId);
+  }
 
 	async run(context: ComponentContext<typeof this.componentType>) {
 		await context.deferReply();
-		const [type, id] = context.customId.split(":");
+		type ScrimAction = "accept-scrim" | "decline-scrim" | "cancel-scrim";
+
+		const [type, id] = context.customId.split(":") as [ScrimAction, string];
 
 		const invitiation = context.client.cache.scrim_invites.get(id);
 
 		if (!invitiation) {
-			return await context.write({
+			return await context.followup({
 				content:
 					"We couldn't find this invite. Has it been accepted/declined already?",
 			});
 		}
 
 		if (invitiation.expiresAt < new Date()) {
-			return await context.write({
+			return await context.followup({
 				content: "This invite expired!",
 			});
 		}
@@ -32,18 +38,20 @@ export default class ScrimButtons extends ComponentCommand {
 		const user = context.interaction.user;
 
 		const askingTeam = await getTeam(invitiation.teamOneId);
-		const opponentTeam = await getTeam(invitiation.teamTwoId);
+    const opponentTeam = await getTeam(invitiation.teamTwoId);
 
-		const isOwnerOfOpponent = user.id === opponentTeam.ownerId;
-		const isOwnerOfAsking = user.id === askingTeam.ownerId;
-
-		const ownerOfOpponent = await getUser(opponentTeam.ownerId);
+    const ownerOfOpponent = await getUser(opponentTeam.ownerId);
 		const ownerOfAsking = await getUser(askingTeam.ownerId);
+
+		const isOwnerOfOpponent = user.id === ownerOfOpponent.discordId;
+		const isOwnerOfAsking = user.id === ownerOfAsking.discordId;
+
+
 
 		switch (type) {
 			case "accept-scrim": {
 				if (!isOwnerOfOpponent) {
-					return await context.write({
+          return await context.followup({
 						content: "You cannot accept this scrim!",
 					});
         }
@@ -63,7 +71,7 @@ export default class ScrimButtons extends ComponentCommand {
 					embed.setDescription(result.errors[0].message);
 					embed.setColor("Red");
 
-					return await context.write({
+					return await context.followup({
 						embeds: [embed],
 					});
         }
@@ -78,31 +86,31 @@ export default class ScrimButtons extends ComponentCommand {
 
         await this.addTeams(context.client, message.id, result.cup?.id as string, askingTeam.id, opponentTeam.id);
 
-				break;
+				return undefined;
 			}
 			case "decline-scrim": {
 				if (!isOwnerOfOpponent) {
-					return await context.write({
-						content: "You cannot accept this scrim!",
+					return await context.followup({
+						content: "You cannot decline this scrim!",
 					});
 				}
 
-				context.client.cache.team_invites.remove(id);
+				context.client.cache.scrim_invites.remove(id);
 
-				return await context.write({
+				return await context.followup({
 					content: `${Formatter.userMention(ownerOfAsking.discordId)} | This scrim invite has been declined`,
 				});
 			}
 			case "cancel-scrim": {
 				if (!isOwnerOfAsking) {
-					return await context.write({
+					return await context.followup({
 						content: "You cannot cancel this scrim!",
 					});
 				}
 
 				context.client.cache.scrim_invites.remove(id);
 
-				return await context.write({
+				return await context.followup({
 					content: `${Formatter.userMention(ownerOfOpponent.discordId)} | This scrim has been cancelled`,
 				});
 			}
