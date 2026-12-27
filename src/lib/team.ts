@@ -3,12 +3,37 @@ import { db, schema } from "../db"
 import { Team } from "../types";
 
 export async function getTeam(id: string): Promise<Team> {
-  const [team] = await db.select().from(schema.teams).where(eq(schema.teams.id, id))
+  const team = await db.query.teams.findFirst({
+    where: eq(schema.teams.id, id)
+  })
+
+  if (!team) {
+    throw new Error("TEAM_NOT_FOUND")
+  }
   return team
 }
 
 export async function getAllTeams() {
-  return await db.select().from(schema.teams);
+  const team = await db.select().from(schema.teams);
+
+  if (!team) {
+    throw new Error("TEAM_NOT_FOUND")
+  }
+  return team
+}
+
+export async function getTeamWithMembers(id: string) {
+  const team = await db.query.teams.findFirst({
+    where: eq(schema.teams.id, id),
+    with: {
+      members: true
+    }
+  })
+
+  if (!team) {
+    throw new Error("TEAM_NOT_FOUND")
+  }
+  return team
 }
 
 export async function createNewTeam(discordId: string, name: string) {
