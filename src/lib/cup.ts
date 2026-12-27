@@ -1,6 +1,6 @@
 import { graphQLClient } from "..";
 import { graphql } from "../gql";
-import { CreateCupInput } from "../gql/schema";
+import { CancelCupInput, CreateCupInput, JoinCupInput } from "../gql/schema";
 import { Team } from "../types";
 import {formatDate} from "../utils/date";
 
@@ -34,6 +34,12 @@ export async function createScrim(data: CreateScrimData) {
                     name
                     tournamentIds
                     state
+                    schedule {
+                        automaticReady
+                    }
+                    links {
+                        overviewUrl
+                    }
                   }
                   errors {
                       __typename
@@ -71,5 +77,53 @@ export async function createScrim(data: CreateScrimData) {
 				input,
 			})
 		).createCup;
+}
 
+export async function cancelCup(cupId: string) {
+  const cancelCup = graphql(`
+    mutation CancelCup($input: CancelCupInput!) {
+        cancelCup(input: $input) {
+            __typename
+        }
+    }
+
+    `)
+
+  const input: CancelCupInput = {
+    cupId
+  }
+
+  return await graphQLClient.request(cancelCup, {
+    input
+  })
+}
+
+
+export async function joinCupWithTeam(cupId: string, teamName: string, members: string[]) {
+  const joinCup = graphql(`
+    mutation JoinCup($input: JoinCupInput!) {
+        joinCup(input: $input) {
+            participation {
+                __typename
+            }
+            errors {
+                ... on IErrorDetails {
+                    message
+                    errorCodeDescription
+                }
+            }
+        }
+    }
+
+    `)
+
+  const input: JoinCupInput = {
+    cupId,
+    teamName,
+    gameAccountIds: members
+  }
+
+  return await graphQLClient.request(joinCup, {
+    input
+  })
 }
