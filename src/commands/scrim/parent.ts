@@ -1,9 +1,10 @@
 import { Command, Declare, Options } from "seyfert";
+import CreateScrimCommand from "./create.command";
 
 
 @Declare({
   name: "scrim",
   description: "Commands concerning scrims",
 })
-@Options([])
+@Options([CreateScrimCommand])
 export default class ScrimCommand extends Command { }
