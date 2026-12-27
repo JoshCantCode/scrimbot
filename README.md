@@ -31,3 +31,6 @@ If you want some help setting up lmk. I work on a Mac so my knowledge might be l
 - /scrim info
 - /scrim cancel
 - add restrictions to dev commands (BEFORE OPENING TESTING)
+
+# Known bugs
+cancel button doesn't actually cancel/respond in time?
