@@ -23,7 +23,6 @@ If you want some help setting up lmk. I work on a Mac so my knowledge might be l
 - Have different settings of teams where it can be team v team, or players can accept to join a team
 
 # Todo
-- save challenger id in user db
 - make sure users cant create scrims with their own team
 - only owners should be able to create scrims
 - /team delete
