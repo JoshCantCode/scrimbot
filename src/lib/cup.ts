@@ -99,7 +99,7 @@ export async function cancelCup(cupId: string) {
 }
 
 
-export async function joinCupWithTeam(cupId: string, teamName: string, members: string[]) {
+export async function joinCupWithTeam(cupId: string, teamName: string, leaderKey: string, members: string[]) {
   const joinCup = graphql(`
     mutation JoinCup($input: JoinCupInput!) {
         joinCup(input: $input) {
@@ -124,6 +124,8 @@ export async function joinCupWithTeam(cupId: string, teamName: string, members: 
   }
 
   return await graphQLClient.request(joinCup, {
-    input
-  })
+    input,
+  },
+    { Authorization: `Bearer ${leaderKey}`}
+  )
 }
