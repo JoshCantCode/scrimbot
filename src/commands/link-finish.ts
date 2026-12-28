@@ -2,9 +2,9 @@ import {
   Command, Declare, Options, createStringOption, MessageFlags,
   type CommandContext
 } from 'seyfert';
-import { fetchAuthToken } from '../oauth';
+import { fetchAuthToken, getUserInfo } from '../oauth';
 import { saveToken } from '../lib/accounts';
-import { db, schema } from '../db';
+import { ensureUser } from '../lib/user';
 
 const options = {
   code: createStringOption({
@@ -45,7 +45,12 @@ export default class LinkFinishCommand extends Command {
       const token = await fetchAuthToken(pending.verifier, extractCode(ctx.options.code));
 
       await saveToken(ctx.author.id, token);
-      await this.createUser(ctx.author.id);
+      await ensureUser(ctx.author.id);
+      try {
+        await getUserInfo(ctx.author.id);
+      } catch (error) {
+        console.error('Could not save Challengermode ID while linking:', error);
+      }
 
       await ctx.client.cache.user_tokens.remove(ctx.author.id);
       return ctx.editOrReply({ content: 'Linked!' });
@@ -54,11 +59,5 @@ export default class LinkFinishCommand extends Command {
         content: 'That code did not work. It may have expired or already been used. Run `/link` again.'
       });
     }
-  }
-
-  async createUser(id: string) {
-    await db.insert(schema.users).values({
-      discordId: id
-    })
   }
 }

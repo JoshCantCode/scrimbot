@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { getAccessToken } from '../lib/accounts';
-import { getUserViaDiscord } from '../lib/user';
+import { getUserViaDiscord, saveChallengermodeId } from '../lib/user';
 import { CMUser } from '../types/user';
 
 const AUTHORIZE_URL = 'https://www.challengermode.com/oauth/authorize';
@@ -81,5 +81,10 @@ export async function getUserInfo(discordId: string) {
   const user = await getUserViaDiscord(discordId);
   if (!user) return null;
 
-  return { user, cm: cmData as CMUser };
+  const cm = cmData as CMUser;
+  const savedUser = user.challengermodeId === cm.id
+    ? user
+    : await saveChallengermodeId(discordId, cm.id) ?? user;
+
+  return { user: savedUser, cm };
 }

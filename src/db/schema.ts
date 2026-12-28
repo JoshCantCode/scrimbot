@@ -5,6 +5,7 @@ import { relations } from "drizzle-orm";
 export const users = pgTable("users", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   discordId: text("discord_id").notNull(),
+  challengermodeId: text("challengermode_id"),
   teamId: text("team_id").references((): AnyPgColumn => teams.id),
   ownedTeamId: text("owned_team_id")
     .unique()

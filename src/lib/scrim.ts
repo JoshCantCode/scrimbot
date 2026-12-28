@@ -66,14 +66,19 @@ export async function createScrimWithTeams(
   }
 }
 
-async function getGameAccountIds(members: { discordId: string }[]) {
-  const users = await Promise.all(members.map(({ discordId }) => getUserInfo(discordId)));
-  return users.map((user) => {
-    if (!user) {
+async function getGameAccountIds(members: {
+  discordId: string;
+  challengermodeId: string | null;
+}[]) {
+  return Promise.all(members.map(async (member) => {
+    if (member.challengermodeId) return member.challengermodeId;
+
+    const info = await getUserInfo(member.discordId);
+    if (!info) {
       throw new Error("A team member is not linked to a Challengermode account.");
     }
-    return user.cm.id;
-  });
+    return info.cm.id;
+  }));
 }
 
 async function addTeamToCup(
