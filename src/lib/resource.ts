@@ -17,6 +17,7 @@ export class UserAuthResource extends BaseResource<UserAuthData, UserAuthData> {
 }
 
 interface TeamInviteData {
+  inviteId: string;
   discordId: string;
   teamId: string
   sentAt: Date

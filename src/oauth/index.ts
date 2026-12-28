@@ -1,13 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { db, schema } from '../db';
-import { eq } from 'drizzle-orm';
 import { getAccessToken } from '../lib/accounts';
+import { getUserViaDiscord } from '../lib/user';
 import { CMUser } from '../types/user';
 
 const AUTHORIZE_URL = 'https://www.challengermode.com/oauth/authorize';
 const TOKEN_URL = 'https://www.challengermode.com/oauth/token';
-const REFRESH_URL = "https://publicapi.challengermode.com/mk1/v1/auth/access_keys"
-
 export const createVerifier = () => randomBytes(32).toString('base64url');
 
 const createChallenge = (verifier: string) =>
@@ -23,25 +20,6 @@ export function url(verifier: string) {
     code_challenge_method: 'S256'
   });
   return `${AUTHORIZE_URL}?${params}`;
-}
-
-export async function getBotToken() {
-  const refreshKey = process.env.APP_REFRESH_KEY;
-
-  const res = await fetch(REFRESH_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({refreshKey})
-  });
-
-  if (!res.ok) {
-    console.log(res);
-    throw new Error("Unable to refresh BOT token")
-  };
-  const data = await res.json();
-  return data.value;
 }
 
 export async function refreshAuthToken(refreshToken: string) {
@@ -100,7 +78,7 @@ export async function getUserInfo(discordId: string) {
 
   if (!cmData) return null;
 
-  const [user] = await db.select().from(schema.users).where(eq(schema.users.discordId, discordId));
+  const user = await getUserViaDiscord(discordId);
   if (!user) return null;
 
   return { user, cm: cmData as CMUser };

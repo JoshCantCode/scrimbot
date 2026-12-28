@@ -19,7 +19,7 @@ export default class TeamInviteCommand extends SubCommand {
 
   async run(context: CommandContext<typeof options>) {
     const invited = context.options.user;
-    const inviteeInfo = await getUserInfo(context.interaction.id)
+    const inviteeInfo = await getUserInfo(context.author.id)
 
     if (!inviteeInfo) {
       return await context.followup({
@@ -62,10 +62,12 @@ export default class TeamInviteCommand extends SubCommand {
 
     const sentAt = new Date()
     const expiresAt = new Date().setDate(sentAt.getDate() + 7)
+    const inviteId = randomUUID().slice(0, 8);
     await context.client.cache.team_invites.set(
 					CacheFrom.Gateway,
-					randomUUID().slice(0, 8),
+					inviteId,
 					{
+						inviteId,
 						discordId: invited.id,
 						sentAt,
             expiresAt: new Date(expiresAt),

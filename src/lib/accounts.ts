@@ -2,7 +2,13 @@ import { eq } from 'drizzle-orm';
 import { db, schema } from '../db';
 import { refreshAuthToken } from '../oauth';
 
-export async function saveToken(discordId: string, token: any) {
+type TokenResponse = {
+  access_token: string;
+  refresh_token?: string;
+  expires_in?: number | string;
+};
+
+export async function saveToken(discordId: string, token: TokenResponse) {
   const expiresAt = token.expires_in
     ? new Date(Date.now() + Number(token.expires_in) * 1000)
     : null;

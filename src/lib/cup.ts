@@ -1,4 +1,4 @@
-import { graphQLClient } from "..";
+import { graphQLClient } from "./gql-client";
 import { graphql } from "../gql";
 import { CancelCupInput, CreateCupInput, JoinCupInput } from "../gql/schema";
 import { Team } from "../types";
@@ -16,10 +16,6 @@ const GAME_TEMPLATE_ID = process.env.CM_TEMPLATE_ID
 const MARVEL_RIVALS = process.env.CM_GAME_ID
 const SPACE_ID = process.env.CM_SPACE_ID
 
-
-export async function testQuery() {
-  console.log("hio")
-}
 
 /**
  * Creates a new scrim via the Cup system on challengermode

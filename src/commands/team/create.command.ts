@@ -25,8 +25,6 @@ export default class CreateTeamCommand extends SubCommand {
       })
     }
 
-    console.log(info)
-
 		// if the user already has a team
 		if (info?.user.teamId) {
 			return await context.followup({

@@ -11,7 +11,8 @@ export default class SelectInviteMenu extends ComponentCommand {
   }
 
   async run(context: ComponentContext<typeof this.componentType>) {
-    const invite = context.client.cache.team_invites.get(context.interaction.values[0])
+    const inviteId = context.interaction.values[0];
+    const invite = context.client.cache.team_invites.get(inviteId);
 
     if (!invite) {
       return await context.followup({
@@ -19,8 +20,15 @@ export default class SelectInviteMenu extends ComponentCommand {
       })
     }
 
+    if (invite.discordId !== context.author.id) {
+      return await context.followup({
+        content: "This invite isn't for you."
+      });
+    }
+
     const team = await getTeam(invite.teamId);
-    await joinTeam(team.id, context.interaction.id)
+    await joinTeam(team.id, context.author.id)
+    await context.client.cache.team_invites.remove(inviteId);
 
     return await context.followup({
       content: `You've been added to ${team.name}!`

@@ -9,7 +9,7 @@ import { getTeam } from "../../lib/team";
 export default class JoinTeamCommand extends SubCommand {
   async run(context: CommandContext) {
 
-    const invites = context.client.cache.team_invites.values().filter((invite) => invite.discordId === context.interaction.id)
+    const invites = context.client.cache.team_invites.values().filter((invite) => invite.discordId === context.author.id)
 
     if (invites.length === 0) {
       return await context.followup({
@@ -32,7 +32,7 @@ export default class JoinTeamCommand extends SubCommand {
 
         return new StringSelectOption({
           label: team.name,
-          value: team.id,
+          value: invite.inviteId,
           description: `You've been invited to ${team.name}. You have until ${invite.expiresAt.toLocaleDateString("en-us")} to accept.`,
         });
       })

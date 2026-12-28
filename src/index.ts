@@ -3,27 +3,12 @@ import { context } from './lib/context';
 import { databasePlugin } from './db';
 import { ScrimInviteResource, TeamInviteResource, UserAuthResource } from './lib/resource';
 import { startServer } from './server';
-import { GraphQLClient } from 'graphql-request';
-import { getBotToken } from './oauth';
-
-export const graphQLClient = new GraphQLClient(
-	process.env.GRAPHQL_URL as string,
-	{
-		requestMiddleware: async (request) => {
-			const headers = new Headers(request.headers);
-			const callerAuth = headers.has("Authorization");
-			if (!callerAuth) {
-				headers.set("Authorization", `Bearer ${await getBotToken()}`);
-			}
-			return { ...request, headers };
-		},
-	},
-);
 
 const client = new Client({ context });
 client.cache.user_tokens = new UserAuthResource(client.cache, client);
 client.cache.team_invites = new TeamInviteResource(client.cache, client);
 client.cache.scrim_invites = new ScrimInviteResource(client.cache, client);
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const plugins = definePlugins(databasePlugin);
 
 declare module 'seyfert' {
@@ -36,6 +21,7 @@ declare module 'seyfert' {
     plugins: typeof plugins;
     client: ParseClient<Client<true>>;
   }
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   interface ExtendContext extends ReturnType<typeof context> {}
 }
 
