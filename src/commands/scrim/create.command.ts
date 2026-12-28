@@ -32,10 +32,16 @@ export default class CreateScrimCommand extends SubCommand {
 
     const user = await getUserViaDiscord(context.author.id)
 
-
 		if (!user.ownedTeamId) {
-			return await context.editOrReply({
+			return await context.followup({
 				content: "You do not own a team!",
+			});
+    }
+
+    // is the tema they're trying to invite their own team?
+    if (user.ownedTeamId === context.options.opponent) {
+      return await context.followup({
+				content: "You cannot create a scrim against yourself!",
 			});
     }
 
