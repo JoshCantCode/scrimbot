@@ -1,9 +1,10 @@
-import { ActionRow, APIActionRowComponent, APIMessageActionRowComponent, ButtonStyle, ComponentCommand, ComponentContext, ContextComponentCommandInteractionMap, Embed, Formatter, Message, UsingClient } from "seyfert";
+import { ActionRow, APIActionRowComponent, APIMessageActionRowComponent, ComponentCommand, ComponentContext, ContextComponentCommandInteractionMap, Embed, Formatter, Message, UsingClient } from "seyfert";
 import { getTeam, getTeamWithMembers } from "../lib/team";
 import { getUser } from "../lib/user";
 import { cancelCup, createScrim, joinCupWithTeam } from "../lib/cup";
 import { oneDayFromNow } from "../utils/date";
 import { getUserInfo } from "../oauth";
+import { getAccessToken } from "../lib/accounts";
 
 
 export default class ScrimButtons extends ComponentCommand {
@@ -121,7 +122,7 @@ export default class ScrimButtons extends ComponentCommand {
 					});
 				}
 
-				context.client.cache.scrim_invites.remove(id);
+        context.client.cache.scrim_invites.remove(id);
 				await this.disableButtons(context.message)
 
 				return await context.followup({
@@ -167,7 +168,10 @@ export default class ScrimButtons extends ComponentCommand {
 		teamTwoId: string,
 	) {
 		const teamOne = await getTeamWithMembers(teamOneId);
-		const teamTwo = await getTeamWithMembers(teamTwoId);
+    const teamTwo = await getTeamWithMembers(teamTwoId);
+
+    const teamOneOwner = await getUser(teamOne.ownerId);
+    const teamTwoOwner = await getUser(teamTwo.ownerId);
 
 		const message = client.cache.messages?.get(messageId);
 
@@ -190,10 +194,12 @@ export default class ScrimButtons extends ComponentCommand {
 			getCmIds(teamTwo.members),
 		]);
 
-		await this.updateEmbed(message, `⌛ Adding members of ${teamOne.name}`);
+    await this.updateEmbed(message, `⌛ Adding members of ${teamOne.name}`);
+		const leaderKeyOne = await getAccessToken(teamOneOwner.discordId)
 		const addTeamOne = await joinCupWithTeam(
 			cupId,
-			teamOne.name,
+      teamOne.name,
+			leaderKeyOne,
 			teamOneResults,
 		);
 		if (addTeamOne.joinCup.errors) {
@@ -208,10 +214,12 @@ export default class ScrimButtons extends ComponentCommand {
 		}
 		await this.updateEmbed(message, `✅ Added members of ${teamOne.name}`);
 
-		await this.updateEmbed(message, `⌛ Adding members of ${teamTwo.name}`);
+    await this.updateEmbed(message, `⌛ Adding members of ${teamTwo.name}`);
+    const leaderKeyTwo = await getAccessToken(teamTwoOwner.discordId);
 		const addTeamTwo = await joinCupWithTeam(
 			cupId,
-			teamTwo.name,
+      teamTwo.name,
+			leaderKeyTwo,
 			teamTwoResults,
 		);
 		if (addTeamTwo.joinCup.errors) {
