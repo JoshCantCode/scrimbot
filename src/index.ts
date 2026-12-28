@@ -9,12 +9,12 @@ import { getBotToken } from './oauth';
 export const graphQLClient = new GraphQLClient(
 	process.env.GRAPHQL_URL as string,
 	{
-		headers: {
-			Authorization: `Bearer ${process.env.APP_SECRET}`,
-		},
 		requestMiddleware: async (request) => {
 			const headers = new Headers(request.headers);
-			headers.set("Authorization", `Bearer ${await getBotToken()}`);
+			const callerAuth = headers.has("Authorization");
+			if (!callerAuth) {
+				headers.set("Authorization", `Bearer ${await getBotToken()}`);
+			}
 			return { ...request, headers };
 		},
 	},
