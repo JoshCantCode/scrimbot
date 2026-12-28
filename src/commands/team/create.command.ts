@@ -6,13 +6,12 @@ const options = {
   name: createStringOption({
     description: "The name of your team",
     required: true,
-  })
-}
-
+  }),
+};
 
 @Declare({
-	name: "create",
-	description: "Create a new team",
+  name: "create",
+  description: "Create a new team",
 })
 @Options(options)
 export default class CreateTeamCommand extends SubCommand {
@@ -21,30 +20,29 @@ export default class CreateTeamCommand extends SubCommand {
     const info = await getUserInfo(context.author.id);
     if (!info) {
       return await context.followup({
-        content: "You are not linked! Link using `/link` first!"
-      })
+        content: "You are not linked! Link using `/link` first!",
+      });
     }
 
-		// if the user already has a team
-		if (info?.user.teamId) {
-			return await context.followup({
-				content: "You already own a team!",
-			});
+    // if the user already has a team
+    if (info?.user.teamId) {
+      return await context.followup({
+        content: "You already own a team!",
+      });
     }
 
     const team = (await createNewTeam(info!.user.discordId, context.options.name));
 
     if (!team) {
       return await context.followup({
-        content: "There was an error creating your team!"
-      })
+        content: "There was an error creating your team!",
+      });
     }
 
     return await context.followup({
-      content: "Your team is created. You can view information about your team using `/userinfo`"
-    })
+      content: "Your team is created. You can view information about your team using `/userinfo`",
+    });
 
   }
-
 
 }

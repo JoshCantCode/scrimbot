@@ -4,7 +4,6 @@ import { Embed } from "seyfert";
 import { getTeam } from "../lib/team";
 import { getUser } from "../lib/user";
 
-
 @Declare({
   name: "userinfo",
   description: "Get information about your CM account",
@@ -18,21 +17,21 @@ export default class UserInfoCommand extends Command {
     console.log(userInfo);
 
     if (!userInfo) {
-      return await context.followup({content: "Your account isn't linked! Use `/link` to link your account."})
+      return await context.followup({ content: "Your account isn't linked! Use `/link` to link your account." });
     }
 
     const { cm, user } = userInfo;
 
-    console.log(cm.dateCreated)
+    console.log(cm.dateCreated);
     const unix = Math.floor(new Date(cm.dateCreated).getTime() / 1000);
 
     const embed = new Embed()
       .setImage(cm.picture)
-      .setAuthor({name: cm.username})
+      .setAuthor({ name: cm.username })
       .setTitle("ChallengerMode Account")
       .setDescription(cm.biography)
-      .setFooter({text: "Created"})
-      .setTimestamp(unix)
+      .setFooter({ text: "Created" })
+      .setTimestamp(unix);
 
     if (user.teamId) {
       const team = await getTeam(user.teamId);
@@ -40,18 +39,18 @@ export default class UserInfoCommand extends Command {
       const discordOwner = context.client.cache.users?.get(owner.discordId);
 
       if (!discordOwner) {
-        console.error("Issue fetching team owner via cache")
+        console.error("Issue fetching team owner via cache");
       }
 
       const fields = [
         { name: "Team", value: team.name! },
-        { name: "Owner", value: discordOwner!.username}
-      ]
+        { name: "Owner", value: discordOwner!.username },
+      ];
 
       embed.addFields(fields);
     }
 
-    return await context.followup({embeds: [embed]})
+    return await context.followup({ embeds: [embed] });
 
   }
 }

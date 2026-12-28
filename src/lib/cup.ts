@@ -1,21 +1,19 @@
 import { graphQLClient } from "./gql-client";
 import { graphql } from "../gql";
-import { CancelCupInput, CreateCupInput, JoinCupInput } from "../gql/schema";
-import { Team } from "../types";
-import {formatDate} from "../utils/date";
+import type { CancelCupInput, CreateCupInput, JoinCupInput } from "../gql/schema";
+import type { Team } from "../types";
+import { formatDate } from "../utils/date";
 
-
-type CreateScrimData = {
+interface CreateScrimData {
   teamOne: Team;
   teamTwo: Team;
   date: Date;
   interactionId: string
 }
 
-const GAME_TEMPLATE_ID = process.env.CM_TEMPLATE_ID
-const MARVEL_RIVALS = process.env.CM_GAME_ID
-const SPACE_ID = process.env.CM_SPACE_ID
-
+const GAME_TEMPLATE_ID = process.env.CM_TEMPLATE_ID;
+const MARVEL_RIVALS = process.env.CM_GAME_ID;
+const SPACE_ID = process.env.CM_SPACE_ID;
 
 /**
  * Creates a new scrim via the Cup system on challengermode
@@ -51,7 +49,7 @@ export async function createScrim(data: CreateScrimData) {
 
   const input: CreateCupInput = {
     name: `${data.teamOne.name} vs ${data.teamTwo.name} | ${formatDate(data.date)}`,
-    description: 'An (unofficial) IECS Marvel Rivals Scrim between two teams. Run by ScrimBot',
+    description: "An (unofficial) IECS Marvel Rivals Scrim between two teams. Run by ScrimBot",
     externalId: `scrim-${data.interactionId}`,
     scheduledStartTimeAt: new Date(data.date.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     minimumTeamCount: 2,
@@ -59,7 +57,7 @@ export async function createScrim(data: CreateScrimData) {
       slug: MARVEL_RIVALS as string,
     },
     space: {
-      id: SPACE_ID
+      id: SPACE_ID,
     },
     competitionParameters: {
       tournamentParameters: {
@@ -69,10 +67,10 @@ export async function createScrim(data: CreateScrimData) {
     },
   };
   return (
-			await graphQLClient.request(createCup, {
-				input,
-			})
-		).createCup;
+    await graphQLClient.request(createCup, {
+      input,
+    })
+  ).createCup;
 }
 
 export async function cancelCup(cupId: string) {
@@ -83,17 +81,16 @@ export async function cancelCup(cupId: string) {
         }
     }
 
-    `)
+    `);
 
   const input: CancelCupInput = {
-    cupId
-  }
+    cupId,
+  };
 
   return await graphQLClient.request(cancelCup, {
-    input
-  })
+    input,
+  });
 }
-
 
 export async function joinCupWithTeam(cupId: string, teamName: string, leaderKey: string, members: string[]) {
   const joinCup = graphql(`
@@ -111,17 +108,17 @@ export async function joinCupWithTeam(cupId: string, teamName: string, leaderKey
         }
     }
 
-    `)
+    `);
 
   const input: JoinCupInput = {
     cupId,
     teamName,
-    gameAccountIds: members
-  }
+    gameAccountIds: members,
+  };
 
   return await graphQLClient.request(joinCup, {
     input,
   },
-    { Authorization: `Bearer ${leaderKey}`}
-  )
+  { Authorization: `Bearer ${leaderKey}` },
+  );
 }

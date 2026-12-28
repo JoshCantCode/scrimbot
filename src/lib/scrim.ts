@@ -5,12 +5,12 @@ import { getUser } from "./user";
 import { getUserInfo } from "../oauth";
 import type { Team } from "../types";
 
-type ScrimInput = {
+interface ScrimInput {
   teamOne: Team;
   teamTwo: Team;
   date: Date;
   interactionId: string;
-};
+}
 
 // fancy type
 type ScrimSetupResult =

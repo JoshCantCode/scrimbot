@@ -1,39 +1,39 @@
-import { eq } from "drizzle-orm"
-import { db, schema } from "../db"
-import { Team } from "../types";
+import { eq } from "drizzle-orm";
+import { db, schema } from "../db";
+import type { Team } from "../types";
 
 export async function getTeam(id: string): Promise<Team> {
   const team = await db.query.teams.findFirst({
-    where: eq(schema.teams.id, id)
-  })
+    where: eq(schema.teams.id, id),
+  });
 
   if (!team) {
-    throw new Error("TEAM_NOT_FOUND")
+    throw new Error("TEAM_NOT_FOUND");
   }
-  return team
+  return team;
 }
 
 export async function getAllTeams() {
   const team = await db.select().from(schema.teams);
 
   if (!team) {
-    throw new Error("TEAM_NOT_FOUND")
+    throw new Error("TEAM_NOT_FOUND");
   }
-  return team
+  return team;
 }
 
 export async function getTeamWithMembers(id: string) {
   const team = await db.query.teams.findFirst({
     where: eq(schema.teams.id, id),
     with: {
-      members: true
-    }
-  })
+      members: true,
+    },
+  });
 
   if (!team) {
-    throw new Error("TEAM_NOT_FOUND")
+    throw new Error("TEAM_NOT_FOUND");
   }
-  return team
+  return team;
 }
 
 export async function createNewTeam(discordId: string, name: string) {
@@ -60,6 +60,6 @@ export async function createNewTeam(discordId: string, name: string) {
 }
 
 export async function joinTeam(teamId: string, userId: string) {
-  return await db.update(schema.users).set({teamId}).where(eq(schema.users.discordId, userId))
+  return await db.update(schema.users).set({ teamId }).where(eq(schema.users.discordId, userId));
 
 }

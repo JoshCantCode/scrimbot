@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc",
     "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
     "start": "node --env-file=.env dist/index.js",
     "dev": "tsc && node --env-file=.env dist/index.js",
     "db:push": "drizzle-kit push",
@@ -43,6 +44,7 @@
     "@parcel/watcher": "^2.6.0",
     "@slipher/eslint-plugin": "^1.1.0",
     "@slipher/watcher": "^0.0.9",
+    "@stylistic/eslint-plugin": "^6.1.1",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "typescript": "^6.0.3",

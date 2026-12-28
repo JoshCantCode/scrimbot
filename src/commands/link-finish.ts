@@ -1,16 +1,16 @@
 import {
   Command, Declare, Options, createStringOption, MessageFlags,
-  type CommandContext
-} from 'seyfert';
-import { fetchAuthToken, getUserInfo } from '../oauth';
-import { saveToken } from '../lib/accounts';
-import { ensureUser } from '../lib/user';
+  type CommandContext,
+} from "seyfert";
+import { fetchAuthToken, getUserInfo } from "../oauth";
+import { saveToken } from "../lib/accounts";
+import { ensureUser } from "../lib/user";
 
 const options = {
   code: createStringOption({
-    description: 'The code, or the full URL, from the page after authorizing',
-    required: true
-  })
+    description: "The code, or the full URL, from the page after authorizing",
+    required: true,
+  }),
 };
 
 // this accepts either the whole url or just the code
@@ -18,7 +18,7 @@ const options = {
 function extractCode(input: string) {
   const trimmed = input.trim();
   try {
-    return new URL(trimmed).searchParams.get('code') ?? trimmed;
+    return new URL(trimmed).searchParams.get("code") ?? trimmed;
   } catch {
     return trimmed;
   }
@@ -26,7 +26,7 @@ function extractCode(input: string) {
 
 const TEN_MINUTES = 10 * 60 * 1000;
 
-@Declare({ name: 'link-finish', description: 'Finish linking your Challengermode account' })
+@Declare({ name: "link-finish", description: "Finish linking your Challengermode account" })
 @Options(options)
 export default class LinkFinishCommand extends Command {
   async run(ctx: CommandContext<typeof options>) {
@@ -34,8 +34,8 @@ export default class LinkFinishCommand extends Command {
 
     if (!pending || Date.now() - pending.createdAt > TEN_MINUTES) {
       return ctx.write({
-        content: 'No active link attempt. Run `/link` first.',
-        flags: MessageFlags.Ephemeral
+        content: "No active link attempt. Run `/link` first.",
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -49,14 +49,14 @@ export default class LinkFinishCommand extends Command {
       try {
         await getUserInfo(ctx.author.id);
       } catch (error) {
-        console.error('Could not save Challengermode ID while linking:', error);
+        console.error("Could not save Challengermode ID while linking:", error);
       }
 
       await ctx.client.cache.user_tokens.remove(ctx.author.id);
-      return ctx.editOrReply({ content: 'Linked!' });
+      return ctx.editOrReply({ content: "Linked!" });
     } catch {
       return ctx.editOrReply({
-        content: 'That code did not work. It may have expired or already been used. Run `/link` again.'
+        content: "That code did not work. It may have expired or already been used. Run `/link` again.",
       });
     }
   }

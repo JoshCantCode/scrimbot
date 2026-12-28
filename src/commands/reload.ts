@@ -12,7 +12,7 @@ export default class ReloadCommand extends Command {
     await context.client.components.reloadAll();
 
     return await context.write({
-      content: "Reloaded."
-    })
+      content: "Reloaded.",
+    });
   }
 }

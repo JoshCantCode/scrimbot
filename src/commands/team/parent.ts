@@ -3,7 +3,6 @@ import CreateTeamCommand from "./create.command";
 import TeamInviteCommand from "./invite.command";
 import JoinTeamCommand from "./join.command";
 
-
 @Declare({
   name: "team",
   description: "All commands regarding teams",
