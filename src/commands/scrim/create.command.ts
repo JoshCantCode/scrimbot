@@ -28,16 +28,19 @@ const options = {
 @Options(options)
 export default class CreateScrimCommand extends SubCommand {
 	async run(context: CommandContext<typeof options>) {
-		await context.deferReply();
+    await context.deferReply();
 
     const user = await getUserViaDiscord(context.author.id)
 
-		if (!user.teamId) {
+
+		if (!user.ownedTeamId) {
 			return await context.editOrReply({
-				content: "You are not part of a team!",
+				content: "You do not own a team!",
 			});
-		}
-    const team = await getTeam(user.teamId);
+    }
+
+    // teamId has to exist if they own a team
+    const team = await getTeam(user.teamId!);
     const opponent = await getTeam(context.options.opponent)
     const opponentOwner = await getUser(opponent.ownerId);
     const id = randomUUID().slice(0, 8)

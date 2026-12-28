@@ -24,7 +24,6 @@ If you want some help setting up lmk. I work on a Mac so my knowledge might be l
 
 # Todo
 - make sure users cant create scrims with their own team
-- only owners should be able to create scrims
 - /team delete
 - /team leave
 - /scrim info
