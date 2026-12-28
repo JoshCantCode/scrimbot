@@ -5,11 +5,11 @@ export function formatDate(date: Date) {
   const day = String(date.getDate()).padStart(2, "0");
   const hour = date.getHours();
 
-  return `${day}/${month}/${year} @ ${hour}:00 `
+  return `${day}-${month}-${year} @ ${hour}:00 `
 }
 
 export function oneDayFromNow() {
   const now = new Date();
-  now.setDate(now.getDate() + 24 * 60);
+  now.setDate(now.getDate() + 1);
   return now
 }
