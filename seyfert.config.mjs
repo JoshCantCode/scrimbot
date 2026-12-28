@@ -7,6 +7,7 @@ export default config.bot({
   locations: {
     base: 'dist',
     commands: 'commands',
+    components: 'components'
     //events: 'events'
   }
 });
